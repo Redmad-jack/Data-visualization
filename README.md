@@ -1,24 +1,18 @@
 # 当代大学生睡眠状况数据可视化
 
-基于 53 份大学生睡眠质量与生活方式调查问卷汇总结果，使用 Python、NumPy 与 Matplotlib 制作的一组统一风格数据图表。
+基于 53 份大学生睡眠质量与生活方式调查问卷汇总结果，使用 Python、NumPy 与 Matplotlib 制作的一组统一风格数据故事图表。
 
-![图表总览](output/sleep_chart_suite/sleep_chart_suite_overview.jpg)
+![图表总览](output/sleep_story_suite/sleep_story_suite_overview.jpg)
 
-## 图表内容
+## 核心数据故事
 
-- 样本构成概览
-- 上床时间玫瑰图
-- 睡眠时长点阵图
-- 睡眠质量发散条形图
-- 睡眠问题的日间影响
-- 手机使用关键指标
-- 手机行为平均分排序
-- 学业压力李克特图
-- 身体活动频率分布
-- 咖啡因饮用时间与原因
-- 手机行为响应热力矩阵
+- **睡眠三层剖面**：玫瑰图、53 人点阵与环形图共同回答“睡得多晚、多久、好不好”。
+- **自报表现比较**：统一分母的排序条形图，用 50% 参考线识别最普遍的现象。
+- **手机行为复合矩阵**：五档回答热力矩阵，同时保留平均分与“经常＋总是”比例。
+- **睡眠的日间影响**：100% 堆叠条形图保留完整频率结构，哑铃图比较覆盖面与频率强度。
+- **生活方式地图**：运动天数热力矩阵结合咖啡因时间、原因的多选条形图。
 
-每张图的代码均位于独立文件中，便于单独阅读、修改和通过 Jupyter 预览。
+这些图不是把若干数字简单排在一起：每一种编码都承担比较比例、分布、频率或多维回答结构的任务。每张图的代码也位于独立文件中，便于单独阅读、修改和通过 Jupyter 预览。
 
 ## 快速开始
 
@@ -26,31 +20,27 @@
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 scripts/generate_sleep_chart_suite.py
+python3 scripts/generate_sleep_story_suite.py
 ```
 
-生成后的图片位于 `output/sleep_chart_suite/`。
-
-如果希望运行时逐张显示图表：
-
-```bash
-python3 scripts/generate_sleep_chart_suite.py --preview
-```
+生成后的 5 张高清图片与总览图位于 `output/sleep_story_suite/`。
 
 ## 在 VS Code / Jupyter 中预览
 
 1. 安装 VS Code 的 Python 与 Jupyter 扩展。
-2. 打开 `scripts/sleep_charts/` 中任意一个 `chart_*.py` 文件。
+2. 打开 `scripts/story_charts/` 中任意一个 `chart_*.py` 文件。
 3. 点击文件顶部 `# %%` 上方的 **Run Cell**。
 4. 图表会显示在 Jupyter 交互窗口中，同时保存为高清 PNG。
 
 ## 项目结构
 
 ```text
-data/                         聚合问卷报告
-output/sleep_chart_suite/     已生成的高清图表
-scripts/sleep_charts/         每张图一个 Python 文件
-scripts/generate_sleep_chart_suite.py
+data/                           聚合问卷报告
+output/sleep_story_suite/       5 张复合图与总览图
+scripts/story_charts/           每张复合图一个 Python 文件
+scripts/generate_sleep_story_suite.py
+output/sleep_chart_suite/       早期的 11 张拆分图
+scripts/sleep_charts/           早期拆分图代码
 requirements.txt
 ```
 
@@ -61,4 +51,4 @@ requirements.txt
 - 咖啡因饮用时间和原因属于多选题，比例之和可以超过 100%
 - 仓库包含的是问卷平台导出的汇总报告，不包含逐位受访者的原始记录
 - 图表描述本次受访样本，不代表所有大学生，也不用于推断因果关系
-
+- 由于没有个体交叉表或真实流向数据，本版没有使用旭日图和桑基图，以免虚构层级、重叠或路径关系
