@@ -11,14 +11,11 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.sleep_charts.common import (
     AMBER,
     BG,
-    BLUE,
-    CORAL,
-    PURPLE,
-    SOFT,
-    TEAL,
-    WHITE,
+    DIVERGING_5_COLORS,
+    INK,
     base_figure,
     clean_axis,
+    contrast_text,
     pct,
     save_and_preview,
 )
@@ -27,7 +24,7 @@ from scripts.sleep_charts.common import (
 def build_chart():
     labels = ["完全没有", "较轻", "中等", "较大", "极大"]
     values = pct([1, 10, 14, 23, 5])
-    colors = [TEAL, BLUE, SOFT, PURPLE, CORAL]
+    colors = DIVERGING_5_COLORS
     starts = np.array([-(values[0] + values[1] + values[2] / 2), -(values[1] + values[2] / 2), -values[2] / 2, values[2] / 2, values[2] / 2 + values[3]])
 
     fig = base_figure((11, 6.4), "超过一半受访者承受较大或极大学业压力", "中等压力置于中心；低压力向左，高压力向右")
@@ -36,8 +33,9 @@ def build_chart():
     for start, value, color, label in zip(starts, values, colors, labels):
         ax.barh([0], [value], left=start, height=0.48, color=color, edgecolor=BG, linewidth=1.3)
         if value >= 7:
-            ax.text(start + value / 2, 0, f"{label}\n{value:.1f}%", ha="center", va="center", fontsize=9.5, fontweight="bold", color=WHITE)
-    ax.axvline(0, color=WHITE, linewidth=1, alpha=0.8)
+            label_color = contrast_text(color)
+            ax.text(start + value / 2, 0, f"{label}\n{value:.1f}%", ha="center", va="center", fontsize=9.5, fontweight="bold", color=label_color)
+    ax.axvline(0, color=INK, linewidth=1, alpha=0.8)
     ax.set_xlim(-48, 64)
     ax.set_ylim(-0.8, 0.8)
     ax.set_yticks([])

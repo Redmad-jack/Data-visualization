@@ -9,13 +9,10 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.sleep_charts.common import (
     AMBER,
     BG,
-    BLUE,
-    CORAL,
+    INK,
     MUTED,
     N,
-    PURPLE,
-    TEAL,
-    WHITE,
+    SLEEP_DURATION_COLORS,
     base_figure,
     save_and_preview,
 )
@@ -23,10 +20,10 @@ from scripts.sleep_charts.common import (
 
 def build_chart():
     categories = [
-        ("7小时及以上", 21, TEAL),
-        ("6–6.9小时", 21, BLUE),
-        ("5–5.9小时", 8, PURPLE),
-        ("少于5小时", 3, CORAL),
+        ("7小时及以上", 21, SLEEP_DURATION_COLORS[0]),
+        ("6–6.9小时", 21, SLEEP_DURATION_COLORS[1]),
+        ("5–5.9小时", 8, SLEEP_DURATION_COLORS[2]),
+        ("少于5小时", 3, SLEEP_DURATION_COLORS[3]),
     ]
     colors = []
     for _, count, color in categories:
@@ -48,7 +45,7 @@ def build_chart():
     x = 0.12
     for label, count, color in categories:
         fig.text(x, 0.13, "●", color=color, fontsize=14)
-        fig.text(x + 0.025, 0.132, f"{label}  {count}人", color=WHITE, fontsize=9.5)
+        fig.text(x + 0.025, 0.132, f"{label}  {count}人", color=INK, fontsize=9.5)
         x += 0.22
     return fig
 

@@ -12,15 +12,13 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.sleep_charts.common import (
     AMBER,
     BG,
-    BLUE,
-    CORAL,
     GRID,
+    INK,
     N,
-    PURPLE,
-    SOFT,
-    WHITE,
+    ORDERED_4_COLORS,
     base_figure,
     clean_axis,
+    contrast_text,
     pct,
     save_and_preview,
 )
@@ -33,7 +31,7 @@ def build_chart():
         "因睡眠问题需要补觉": [17, 5, 14, 17],
     }
     labels = ["从未", "每周不足1次", "每周1–2次", "每周3次及以上"]
-    colors = [SOFT, BLUE, PURPLE, CORAL]
+    colors = ORDERED_4_COLORS
 
     fig = base_figure((12, 7.4), "睡眠问题没有停在夜晚，而是延伸到了白天", "三项后果均有超过一半的受访者每周至少发生1次")
     ax = fig.add_axes([0.18, 0.20, 0.72, 0.58])
@@ -45,18 +43,19 @@ def build_chart():
         for percentage, color in zip(percentages, colors):
             ax.barh(yi, percentage, left=left, height=0.46, color=color, edgecolor=BG, linewidth=1.4)
             if percentage >= 9:
-                ax.text(left + percentage / 2, yi, f"{percentage:.1f}%", ha="center", va="center", fontsize=9, fontweight="bold", color=WHITE)
+                label_color = contrast_text(color)
+                ax.text(left + percentage / 2, yi, f"{percentage:.1f}%", ha="center", va="center", fontsize=9, fontweight="bold", color=label_color)
             left += percentage
         weekly = (counts[2] + counts[3]) / N * 100
         ax.text(103, yi, f"每周≥1次  {weekly:.1f}%", va="center", fontsize=10, color=AMBER, fontweight="bold")
     ax.set_yticks(y)
-    ax.set_yticklabels(rows.keys(), fontsize=11.5, color=WHITE)
+    ax.set_yticklabels(rows.keys(), fontsize=11.5, color=INK)
     ax.set_xlim(0, 124)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
     ax.grid(axis="x", color=GRID, alpha=0.55)
     handles = [mpl.patches.Patch(color=color, label=label) for color, label in zip(colors, labels)]
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.08), labelcolor=WHITE)
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.08), labelcolor=INK)
     return fig
 
 

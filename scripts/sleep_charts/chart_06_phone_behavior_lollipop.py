@@ -9,15 +9,13 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.sleep_charts.common import (
-    AMBER,
     BG,
-    BLUE,
     GRID,
+    INK,
     LAVENDER,
-    PURPLE,
-    WHITE,
     base_figure,
     clean_axis,
+    phone_score_color,
     save_and_preview,
 )
 
@@ -43,7 +41,7 @@ def build_chart():
     items = sorted(items, key=lambda item: item[1])
     labels = [item[0] for item in items]
     values = np.array([item[1] for item in items])
-    colors = [AMBER if value >= 3.55 else PURPLE if value >= 3.19 else BLUE for value in values]
+    colors = [phone_score_color(value) for value in values]
 
     fig = base_figure((12, 11), "手机依赖不仅是时长问题", "15项行为按平均分排序｜1=从不，5=总是；虚线为整体平均分3.19")
     ax = fig.add_axes([0.33, 0.09, 0.60, 0.79])
@@ -53,9 +51,9 @@ def build_chart():
     ax.scatter(values, y, s=150, color=colors, edgecolor=BG, linewidth=1.5, zorder=3)
     ax.axvline(3.19, color=LAVENDER, linestyle=(0, (4, 4)), linewidth=1.5, alpha=0.85)
     for yi, value in zip(y, values):
-        ax.text(value + 0.08, yi, f"{value:.2f}", va="center", fontsize=9.5, color=WHITE, fontweight="bold")
+        ax.text(value + 0.08, yi, f"{value:.2f}", va="center", fontsize=9.5, color=INK, fontweight="bold")
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=9.8, color=WHITE)
+    ax.set_yticklabels(labels, fontsize=9.8, color=INK)
     ax.set_xlim(1, 5.15)
     ax.set_xticks([1, 2, 3, 4, 5])
     ax.set_xlabel("平均分", fontsize=10)

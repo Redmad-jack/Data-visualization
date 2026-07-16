@@ -16,6 +16,7 @@ CHART_MODULES = [
     "scripts.sleep_charts.chart_00_sample_overview",
     "scripts.sleep_charts.chart_01_bedtime_rose",
     "scripts.sleep_charts.chart_02_sleep_duration_dot_matrix",
+    "scripts.sleep_charts.chart_02_sleep_duration_dot_matrix_reference",
     "scripts.sleep_charts.chart_03_sleep_quality_diverging",
     "scripts.sleep_charts.chart_04_daytime_consequences",
     "scripts.sleep_charts.chart_05_phone_key_indicators",
@@ -24,6 +25,7 @@ CHART_MODULES = [
     "scripts.sleep_charts.chart_08_physical_activity_distribution",
     "scripts.sleep_charts.chart_09_caffeine_time_and_reason",
     "scripts.sleep_charts.chart_10_phone_likert_heatmap",
+    "scripts.sleep_charts.chart_11_activity_sleep_aggregate_flow",
 ]
 
 

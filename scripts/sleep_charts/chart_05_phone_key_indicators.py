@@ -13,11 +13,10 @@ from scripts.sleep_charts.common import (
     BLUE,
     CORAL,
     GRID,
+    INK,
     MUTED,
     N,
-    PANEL,
     PURPLE,
-    WHITE,
     base_figure,
     save_and_preview,
 )
@@ -36,11 +35,11 @@ def build_chart():
     ax.axis("off")
     for i, (value, label, count, color) in enumerate(cards):
         x = 0.045 + i * 0.32
-        card = FancyBboxPatch((x, 0.14), 0.28, 0.70, boxstyle="round,pad=0.018,rounding_size=0.03", facecolor=PANEL, edgecolor=GRID, linewidth=1.3)
+        card = FancyBboxPatch((x, 0.14), 0.28, 0.70, boxstyle="round,pad=0.018,rounding_size=0.03", facecolor="none", edgecolor=GRID, linewidth=1.3)
         ax.add_patch(card)
         ax.text(x + 0.14, 0.67, value, ha="center", fontsize=31, fontweight="bold", color=color)
         ax.text(x + 0.14, 0.53, f"{count}/{N}人", ha="center", fontsize=11, color=MUTED)
-        ax.text(x + 0.14, 0.43, "\n".join(textwrap.wrap(label, 12)), ha="center", va="top", fontsize=12, color=WHITE, linespacing=1.45)
+        ax.text(x + 0.14, 0.43, "\n".join(textwrap.wrap(label, 12)), ha="center", va="top", fontsize=12, color=INK, linespacing=1.45)
         ax.add_patch(FancyBboxPatch((x + 0.035, 0.22), 0.21, 0.035, boxstyle="round,pad=0.006", facecolor=GRID, edgecolor="none"))
         ax.add_patch(FancyBboxPatch((x + 0.035, 0.22), 0.21 * count / N, 0.035, boxstyle="round,pad=0.006", facecolor=color, edgecolor="none"))
     return fig
