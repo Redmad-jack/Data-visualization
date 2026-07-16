@@ -2,7 +2,7 @@
 
 基于 53 份大学生睡眠质量与生活方式调查问卷汇总结果，使用 Python、NumPy 与 Matplotlib 制作的一组统一风格数据故事图表。
 
-![图表总览](output/sleep_story_suite/sleep_story_suite_overview.jpg)
+![图表总览](output/sleep_story_suite/sleep_story_suite_overview.png)
 
 ## 核心数据故事
 
@@ -23,7 +23,7 @@ pip install -r requirements.txt
 python3 scripts/generate_sleep_story_suite.py
 ```
 
-生成后的 5 张高清图片与总览图位于 `output/sleep_story_suite/`。
+生成后的 5 张透明背景高清 PNG 与透明总览图位于 `output/sleep_story_suite/`；蓝紫色图形与文字适合重新排布在白色版面上。
 
 ## 在 VS Code / Jupyter 中预览
 

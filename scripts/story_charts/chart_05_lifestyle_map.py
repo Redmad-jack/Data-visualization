@@ -15,13 +15,13 @@ from scripts.story_charts.common import (
     BLUE,
     CORAL,
     GRID,
+    INK,
     MUTED,
     N,
-    PANEL,
+    ON_DARK,
     PANEL_2,
     PURPLE,
     TEAL,
-    WHITE,
     add_panel,
     clean_axis,
     save_and_preview,
@@ -32,12 +32,12 @@ from scripts.story_charts.common import (
 def horizontal_bars(ax, labels, values, color, maximum=100):
     y = np.arange(len(labels))
     ax.barh(y, values, height=0.48, color=color, alpha=0.92)
-    ax.scatter(values, y, s=70, color=WHITE, edgecolor=color, linewidth=1.5, zorder=3)
+    ax.scatter(values, y, s=70, color=BG, edgecolor=color, linewidth=1.5, zorder=3)
     for yi, value in zip(y, values):
-        ax.text(value + 1.5, yi, f"{value:.1f}%", va="center", color=WHITE, fontsize=9.5, fontweight="bold")
+        ax.text(value + 1.5, yi, f"{value:.1f}%", va="center", color=INK, fontsize=9.5, fontweight="bold")
     ax.set_xlim(0, maximum)
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, color=WHITE, fontsize=10.5)
+    ax.set_yticklabels(labels, color=INK, fontsize=10.5)
     ax.invert_yaxis()
     ax.set_xticks(np.arange(0, maximum + 1, 20))
     ax.set_xticklabels([f"{value}%" for value in range(0, maximum + 1, 20)], color=MUTED, fontsize=8.5)
@@ -71,17 +71,20 @@ def build_chart():
         "05",
     )
     add_panel(fig, (0.025, 0.49, 0.95, 0.33))
-    add_panel(fig, (0.025, 0.065, 0.455, 0.35), facecolor=PANEL_2)
-    add_panel(fig, (0.515, 0.065, 0.46, 0.35), facecolor=PANEL_2)
+    add_panel(fig, (0.025, 0.065, 0.455, 0.35))
+    add_panel(fig, (0.515, 0.065, 0.46, 0.35))
 
-    activity_cmap = LinearSegmentedColormap.from_list("activity_story", [PANEL_2, "#21476B", TEAL, AMBER])
+    activity_cmap = LinearSegmentedColormap.from_list(
+        "activity_story",
+        [PANEL_2, "#C7D0F2", "#91A6E8", BLUE, PURPLE],
+    )
     ax_heat = fig.add_axes([0.17, 0.555, 0.56, 0.185])
     ax_heat.set_facecolor("none")
     heat = ax_heat.imshow(activity_shares, cmap=activity_cmap, aspect="auto", vmin=0, vmax=52)
     ax_heat.set_xticks(np.arange(8))
-    ax_heat.set_xticklabels(["0 天", "1 天", "2 天", "3 天", "4 天", "5 天", "6 天", "7 天"], color=WHITE, fontsize=9.5)
+    ax_heat.set_xticklabels(["0 天", "1 天", "2 天", "3 天", "4 天", "5 天", "6 天", "7 天"], color=INK, fontsize=9.5)
     ax_heat.set_yticks(np.arange(3))
-    ax_heat.set_yticklabels(activity_labels, color=WHITE, fontsize=11)
+    ax_heat.set_yticklabels(activity_labels, color=INK, fontsize=11)
     ax_heat.tick_params(length=0, pad=8)
     for spine in ax_heat.spines.values():
         spine.set_visible(False)
@@ -91,8 +94,18 @@ def build_chart():
     for row in range(activity_shares.shape[0]):
         for column in range(activity_shares.shape[1]):
             value = activity_shares[row, column]
-            ax_heat.text(column, row, f"{value:.1f}%", ha="center", va="center", color=WHITE, fontsize=8.5, fontweight="bold")
-    ax_heat.set_title("每周运动天数分布（n=53）", loc="left", color=WHITE, fontsize=14, fontweight="bold", pad=17)
+            label_color = ON_DARK if value >= 24 else INK
+            ax_heat.text(
+                column,
+                row,
+                f"{value:.1f}%",
+                ha="center",
+                va="center",
+                color=label_color,
+                fontsize=8.5,
+                fontweight="bold",
+            )
+    ax_heat.set_title("每周运动天数分布（n=53）", loc="left", color=INK, fontsize=14, fontweight="bold", pad=17)
 
     ax_mean = fig.add_axes([0.785, 0.555, 0.14, 0.185])
     ax_mean.set_facecolor("none")
@@ -100,14 +113,14 @@ def build_chart():
     ax_mean.hlines(y, 0, activity_means, color=GRID, linewidth=4)
     ax_mean.scatter(activity_means, y, s=150, c=[CORAL, BLUE, TEAL], edgecolor=BG, linewidth=1.5, zorder=3)
     for yi, value in zip(y, activity_means):
-        ax_mean.text(value + 0.12, yi, f"{value:.1f} 天", va="center", color=WHITE, fontsize=10, fontweight="bold")
+        ax_mean.text(value + 0.12, yi, f"{value:.1f} 天", va="center", color=INK, fontsize=10, fontweight="bold")
     ax_mean.set_xlim(0, 4.2)
     ax_mean.set_ylim(2.5, -0.5)
     ax_mean.set_yticks([])
     ax_mean.set_xticks([0, 1, 2, 3, 4])
     ax_mean.set_xticklabels(["0", "1", "2", "3", "4"], color=MUTED, fontsize=8.5)
     clean_axis(ax_mean, "x")
-    ax_mean.set_title("平均每周天数", loc="left", color=WHITE, fontsize=13, fontweight="bold", pad=17)
+    ax_mean.set_title("平均每周天数", loc="left", color=INK, fontsize=13, fontweight="bold", pad=17)
     colorbar_axis = fig.add_axes([0.935, 0.56, 0.012, 0.17])
     colorbar = fig.colorbar(heat, cax=colorbar_axis)
     colorbar.outline.set_visible(False)
@@ -117,12 +130,12 @@ def build_chart():
     ax_time = fig.add_axes([0.075, 0.125, 0.355, 0.205])
     ax_time.set_facecolor("none")
     horizontal_bars(ax_time, caffeine_time_labels, caffeine_time_values, PURPLE)
-    ax_time.set_title("饮用时间｜饮用者 n=40，多选", loc="left", color=WHITE, fontsize=13.5, fontweight="bold", pad=17)
+    ax_time.set_title("饮用时间｜饮用者 n=40，多选", loc="left", color=INK, fontsize=13.5, fontweight="bold", pad=17)
 
     ax_reason = fig.add_axes([0.565, 0.125, 0.35, 0.205])
     ax_reason.set_facecolor("none")
     horizontal_bars(ax_reason, caffeine_reason_labels, caffeine_reason_values, AMBER)
-    ax_reason.set_title("饮用原因｜饮用者 n=40，多选", loc="left", color=WHITE, fontsize=13.5, fontweight="bold", pad=17)
+    ax_reason.set_title("饮用原因｜饮用者 n=40，多选", loc="left", color=INK, fontsize=13.5, fontweight="bold", pad=17)
 
     fig.text(0.075, 0.085, "下午饮用 60.0%，明显高于晚间；该题不等同于睡前饮用。", color=MUTED, fontsize=9.3)
     fig.text(0.565, 0.085, "提神是最常见目的（75.0%），其次是习惯性饮用（55.0%）。", color=MUTED, fontsize=9.3)

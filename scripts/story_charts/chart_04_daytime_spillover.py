@@ -13,15 +13,13 @@ from scripts.story_charts.common import (
     AMBER,
     BG,
     BLUE,
-    CORAL,
     GRID,
+    INK,
     MUTED,
     N,
-    PANEL,
-    PANEL_2,
+    ON_DARK,
     PURPLE,
     TEAL,
-    WHITE,
     add_panel,
     clean_axis,
     save_and_preview,
@@ -51,11 +49,11 @@ def build_chart():
         "04",
     )
     add_panel(fig, (0.025, 0.075, 0.585, 0.72))
-    add_panel(fig, (0.635, 0.075, 0.34, 0.72), facecolor=PANEL_2)
+    add_panel(fig, (0.635, 0.075, 0.34, 0.72))
 
     ax_stack = fig.add_axes([0.075, 0.205, 0.49, 0.47])
     ax_stack.set_facecolor("none")
-    colors = ["#32486C", BLUE, PURPLE, CORAL]
+    colors = ["#C6CEEC", "#99ABE9", BLUE, PURPLE]
     y = np.arange(len(labels))
     left = np.zeros(len(labels))
     for column, (name, color) in enumerate(zip(response_labels, colors)):
@@ -66,7 +64,7 @@ def build_chart():
             left=left,
             height=0.52,
             color=color,
-            edgecolor=PANEL,
+            edgecolor=BG,
             linewidth=1.2,
             label=name,
         )
@@ -78,7 +76,7 @@ def build_chart():
                     f"{value:.1f}%",
                     ha="center",
                     va="center",
-                    color=WHITE,
+                    color=ON_DARK if column >= 2 else INK,
                     fontsize=9.2,
                     fontweight="bold",
                 )
@@ -88,15 +86,15 @@ def build_chart():
     ax_stack.set_xticks(np.arange(0, 101, 20))
     ax_stack.set_xticklabels([f"{value}%" for value in range(0, 101, 20)], color=MUTED)
     ax_stack.set_yticks(y)
-    ax_stack.set_yticklabels(labels, color=WHITE, fontsize=12)
+    ax_stack.set_yticklabels(labels, color=INK, fontsize=12)
     ax_stack.invert_yaxis()
-    ax_stack.set_title("每种影响出现得多频繁？", loc="left", color=WHITE, fontsize=14, fontweight="bold", pad=20)
+    ax_stack.set_title("每种影响出现得多频繁？", loc="left", color=INK, fontsize=14, fontweight="bold", pad=20)
     ax_stack.legend(
         loc="lower left",
         bbox_to_anchor=(-0.01, -0.31),
         ncol=2,
         frameon=False,
-        labelcolor=WHITE,
+        labelcolor=INK,
         fontsize=9.5,
         handlelength=1.5,
     )
@@ -109,25 +107,25 @@ def build_chart():
     ax_metric.set_xticks(np.arange(0, 71, 10))
     ax_metric.set_xticklabels([f"{value}" for value in range(0, 71, 10)], color=MUTED, fontsize=8.5)
     ax_metric.set_yticks(y)
-    ax_metric.set_yticklabels(["困倦", "效率下降", "补觉"], color=WHITE, fontsize=11)
+    ax_metric.set_yticklabels(["困倦", "效率下降", "补觉"], color=INK, fontsize=11)
     for yi, reach, score in zip(y, weekly_reach, intensity):
         ax_metric.plot([score, reach], [yi, yi], color=GRID, linewidth=5, solid_capstyle="round", zorder=1)
         ax_metric.scatter(score, yi, s=120, color=TEAL, edgecolor=BG, linewidth=1.4, zorder=3)
         ax_metric.scatter(reach, yi, s=120, color=AMBER, edgecolor=BG, linewidth=1.4, zorder=3)
         ax_metric.text(score, yi - 0.20, f"{score:.1f}分", ha="center", color=TEAL, fontsize=9, fontweight="bold")
         ax_metric.text(reach, yi + 0.27, f"{reach:.1f}%", ha="center", color=AMBER, fontsize=9.3, fontweight="bold")
-    ax_metric.set_title("覆盖率与频率分（共用 0–100 标尺）", loc="left", color=WHITE, fontsize=13, fontweight="bold", pad=20)
+    ax_metric.set_title("覆盖率与频率分（共用 0–100 标尺）", loc="left", color=INK, fontsize=13, fontweight="bold", pad=20)
 
     handles = [
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=AMBER, markersize=9, label="每周至少 1 次"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=TEAL, markersize=9, label="标准化频率分（非比例）"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=AMBER, markeredgecolor=INK, markersize=9, label="每周至少 1 次"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=TEAL, markeredgecolor=INK, markersize=9, label="标准化频率分（非比例）"),
     ]
     ax_metric.legend(
         handles=handles,
         loc="lower left",
         bbox_to_anchor=(-0.02, -0.30),
         frameon=False,
-        labelcolor=WHITE,
+        labelcolor=INK,
         fontsize=9.5,
     )
 

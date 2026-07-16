@@ -14,11 +14,11 @@ from scripts.story_charts.common import (
     BLUE,
     CORAL,
     GRID,
+    INK,
     MUTED,
     PANEL_2,
     PURPLE,
     TEAL,
-    WHITE,
     add_panel,
     clean_axis,
     save_and_preview,
@@ -57,8 +57,8 @@ def build_chart():
     ax.axvline(50, color=AMBER, linestyle=(0, (4, 4)), linewidth=1.3, alpha=0.9)
     ax.text(50, len(signals) - 0.15, "50% 多数线", color=AMBER, fontsize=9, ha="center", va="bottom")
     for yi, (label, value, group, color, fraction) in zip(y, signals):
-        ax.text(-2.5, yi, label, ha="right", va="center", color=WHITE, fontsize=10.5)
-        ax.text(value + 1.3, yi + 0.05, f"{value:.1f}%", ha="left", va="center", color=WHITE, fontsize=11, fontweight="bold")
+        ax.text(-2.5, yi, label, ha="right", va="center", color=INK, fontsize=10.5)
+        ax.text(value + 1.3, yi + 0.05, f"{value:.1f}%", ha="left", va="center", color=INK, fontsize=11, fontweight="bold")
         ax.text(value + 1.3, yi - 0.20, fraction, ha="left", va="center", color=MUTED, fontsize=7.8)
     ax.set_xlim(0, 107)
     ax.set_ylim(-0.8, len(signals) - 0.2)
@@ -79,7 +79,7 @@ def build_chart():
         ncol=4,
         frameon=False,
         fontsize=9,
-        labelcolor=WHITE,
+        labelcolor=INK,
         handlelength=1.2,
     )
     fig.text(

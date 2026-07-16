@@ -16,13 +16,13 @@ from scripts.story_charts.common import (
     BLUE,
     CORAL,
     GRID,
+    INK,
     MUTED,
     N,
-    PANEL,
+    ON_DARK,
     PANEL_2,
     PURPLE,
     TEAL,
-    WHITE,
     add_panel,
     clean_axis,
     save_and_preview,
@@ -75,16 +75,19 @@ def build_chart():
     )
     add_panel(fig, (0.025, 0.065, 0.95, 0.78))
 
-    cmap = LinearSegmentedColormap.from_list("phone_story", [PANEL_2, "#334D80", BLUE, PURPLE, CORAL])
+    cmap = LinearSegmentedColormap.from_list(
+        "phone_story",
+        [PANEL_2, "#C8D0F1", "#91A5E8", BLUE, PURPLE, CORAL],
+    )
     ax_heat = fig.add_axes([0.335, 0.115, 0.405, 0.665])
     ax_heat.set_facecolor("none")
     image = ax_heat.imshow(values, cmap=cmap, aspect="auto", vmin=0, vmax=45)
     ax_heat.set_xlim(-0.70, 4.5)
     ax_heat.set_xticks(np.arange(5))
-    ax_heat.set_xticklabels(["从不", "偶尔", "有时", "经常", "总是"], color=WHITE, fontsize=10)
+    ax_heat.set_xticklabels(["从不", "偶尔", "有时", "经常", "总是"], color=INK, fontsize=10)
     ax_heat.xaxis.tick_top()
     ax_heat.set_yticks(np.arange(len(labels)))
-    ax_heat.set_yticklabels(labels, color=WHITE, fontsize=9.3)
+    ax_heat.set_yticklabels(labels, color=INK, fontsize=9.3)
     ax_heat.tick_params(length=0, pad=8)
     for spine in ax_heat.spines.values():
         spine.set_visible(False)
@@ -95,7 +98,17 @@ def build_chart():
         stripe = Rectangle((-0.66, row - 0.42), 0.10, 0.84, facecolor=category_colors[categories[row]], edgecolor="none")
         ax_heat.add_patch(stripe)
         for column in range(values.shape[1]):
-            ax_heat.text(column, row, f"{values[row, column]:.1f}%", ha="center", va="center", color=WHITE, fontsize=7.8, fontweight="bold")
+            label_color = ON_DARK if values[row, column] >= 24 else INK
+            ax_heat.text(
+                column,
+                row,
+                f"{values[row, column]:.1f}%",
+                ha="center",
+                va="center",
+                color=label_color,
+                fontsize=7.8,
+                fontweight="bold",
+            )
 
     ax_summary = fig.add_axes([0.775, 0.115, 0.175, 0.665])
     ax_summary.set_facecolor("none")
@@ -105,7 +118,7 @@ def build_chart():
     dot_colors = [category_colors[category] for category in categories]
     ax_summary.scatter(means, y, s=95, color=dot_colors, edgecolor=BG, linewidth=1.2, zorder=3)
     for yi, mean, share in zip(y, means, top_two):
-        ax_summary.text(mean + 0.10, yi, f"{mean:.2f}", va="center", color=WHITE, fontsize=8.5, fontweight="bold")
+        ax_summary.text(mean + 0.10, yi, f"{mean:.2f}", va="center", color=INK, fontsize=8.5, fontweight="bold")
         ax_summary.text(5.45, yi, f"{share:.1f}%", va="center", ha="center", color=AMBER, fontsize=8.3)
     ax_summary.set_xlim(1, 6.0)
     ax_summary.set_ylim(len(labels) - 0.5, -0.5)
@@ -113,7 +126,7 @@ def build_chart():
     ax_summary.set_xticks([1, 2, 3, 4, 5])
     ax_summary.set_xticklabels(["1", "2", "3", "4", "5"], color=MUTED, fontsize=8.5)
     ax_summary.xaxis.tick_top()
-    ax_summary.set_title("平均分                         经常＋总是", color=WHITE, fontsize=10, pad=12)
+    ax_summary.set_title("平均分                         经常＋总是", color=INK, fontsize=10, pad=12)
 
     category_handles = [Patch(facecolor=category_colors[name], label=name) for name in category_order]
     fig.legend(
@@ -123,7 +136,7 @@ def build_chart():
         ncol=4,
         frameon=False,
         fontsize=9,
-        labelcolor=WHITE,
+        labelcolor=INK,
         handlelength=1.2,
     )
     colorbar_axis = fig.add_axes([0.955, 0.22, 0.012, 0.45])

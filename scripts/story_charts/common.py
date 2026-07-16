@@ -13,19 +13,20 @@ OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / "sleep_story_suite
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N = 53
-BG = "#08172F"
-PANEL = "#10264B"
-PANEL_2 = "#162E57"
-WHITE = "#F7FAFF"
-MUTED = "#A8B8D4"
-GRID = "#2B4168"
-PURPLE = "#9B72F2"
-LAVENDER = "#C7B5FF"
-BLUE = "#63A7FF"
-TEAL = "#56D4C2"
-AMBER = "#F7B955"
-CORAL = "#FF7F91"
-SOFT = "#647595"
+BG = "#FFFFFF"
+PANEL = "#F4F3FF"
+PANEL_2 = "#ECEEFF"
+INK = "#293171"
+ON_DARK = "#F2EEFF"
+MUTED = "#6971A5"
+GRID = "#D7DAF1"
+PURPLE = "#7656D6"
+LAVENDER = "#A58DE8"
+BLUE = "#416FDC"
+TEAL = "#6478CF"
+AMBER = "#8B5EDB"
+CORAL = "#5749B8"
+SOFT = "#B7BFE4"
 
 
 def find_chinese_font() -> tuple[str, str]:
@@ -65,10 +66,11 @@ mpl.rcParams.update(
     {
         "font.family": FONT_FAMILY,
         "axes.unicode_minus": False,
-        "figure.facecolor": BG,
-        "axes.facecolor": BG,
-        "savefig.facecolor": BG,
-        "text.color": WHITE,
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
+        "savefig.transparent": True,
+        "text.color": INK,
         "axes.labelcolor": MUTED,
         "xtick.color": MUTED,
         "ytick.color": MUTED,
@@ -84,9 +86,10 @@ def story_figure(
     subtitle: str,
     number: str,
 ):
-    fig = plt.figure(figsize=figsize, dpi=160, facecolor=BG)
+    fig = plt.figure(figsize=figsize, dpi=160, facecolor="none")
+    fig.patch.set_alpha(0)
     fig.text(0.045, 0.966, f"DATA STORY  /  {number}", color=AMBER, fontsize=9.5, fontweight="bold", va="top")
-    fig.text(0.045, 0.925, title, color=WHITE, fontsize=27, fontweight="bold", va="top")
+    fig.text(0.045, 0.925, title, color=INK, fontsize=27, fontweight="bold", va="top")
     fig.text(0.045, 0.875, subtitle, color=MUTED, fontsize=11.5, va="top")
     return fig
 
@@ -94,7 +97,7 @@ def story_figure(
 def add_panel(
     fig,
     bounds: tuple[float, float, float, float],
-    facecolor: str = PANEL,
+    facecolor: str = "none",
     edgecolor: str = GRID,
     rounding: float = 0.018,
 ) -> None:
@@ -124,7 +127,15 @@ def clean_axis(ax, grid_axis: str | None = None) -> None:
 
 def save_and_preview(fig, filename: str, preview: bool = True) -> Path:
     path = OUTPUT_DIR / filename
-    fig.savefig(path, dpi=200, bbox_inches="tight", pad_inches=0.25, facecolor=BG)
+    fig.savefig(
+        path,
+        dpi=200,
+        bbox_inches="tight",
+        pad_inches=0.25,
+        transparent=True,
+        facecolor="none",
+        edgecolor="none",
+    )
     if preview:
         plt.show()
     else:
@@ -139,9 +150,9 @@ def build_overview(paths: list[Path]) -> Path:
     cols = 2
     rows = math.ceil(len(paths) / cols)
     canvas = Image.new(
-        "RGB",
+        "RGBA",
         (cols * thumb_w + (cols + 1) * gap, rows * (thumb_h + label_h) + (rows + 1) * gap),
-        BG,
+        (255, 255, 255, 0),
     )
     draw = ImageDraw.Draw(canvas)
     try:
@@ -159,16 +170,16 @@ def build_overview(paths: list[Path]) -> Path:
 
     for index, path in enumerate(paths):
         with Image.open(path) as source:
-            image = source.convert("RGB")
+            image = source.convert("RGBA")
         image.thumbnail((thumb_w, thumb_h), Image.Resampling.LANCZOS)
         is_single_last = len(paths) % cols == 1 and index == len(paths) - 1
         x = (canvas.width - thumb_w) // 2 if is_single_last else gap + (index % cols) * (thumb_w + gap)
         y = gap + (index // cols) * (thumb_h + label_h + gap)
-        panel = Image.new("RGB", (thumb_w, thumb_h), PANEL)
-        panel.paste(image, ((thumb_w - image.width) // 2, (thumb_h - image.height) // 2))
-        canvas.paste(panel, (x, y))
-        draw.text((x, y + thumb_h + 13), display_names.get(path.stem, path.stem), font=font, fill=WHITE)
+        image_x = x + (thumb_w - image.width) // 2
+        image_y = y + (thumb_h - image.height) // 2
+        canvas.alpha_composite(image, (image_x, image_y))
+        draw.text((x, y + thumb_h + 13), display_names.get(path.stem, path.stem), font=font, fill=INK)
 
-    out = OUTPUT_DIR / "sleep_story_suite_overview.jpg"
-    canvas.save(out, quality=93)
+    out = OUTPUT_DIR / "sleep_story_suite_overview.png"
+    canvas.save(out)
     return out

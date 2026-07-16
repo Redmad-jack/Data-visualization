@@ -15,12 +15,12 @@ from scripts.story_charts.common import (
     BLUE,
     CORAL,
     GRID,
+    INK,
     MUTED,
     N,
     PANEL_2,
     PURPLE,
     TEAL,
-    WHITE,
     add_panel,
     save_and_preview,
     story_figure,
@@ -46,7 +46,7 @@ def build_chart():
     bedtime_counts = np.array([1, 1, 3, 12, 17, 19])
     bedtime_pct = bedtime_counts / N * 100
     bedtime_labels = ["21点前", "21–22点", "22–23点", "23–24点", "0–1点", "1点后"]
-    bedtime_colors = [TEAL, "#66C9D2", BLUE, "#7C8FF0", PURPLE, AMBER]
+    bedtime_colors = ["#C6CDF0", "#AEBBEA", BLUE, "#7885DE", PURPLE, AMBER]
     ax_rose = fig.add_axes([0.075, 0.19, 0.325, 0.53], projection="polar")
     ax_rose.set_facecolor("none")
     ax_rose.set_theta_offset(np.pi / 2)
@@ -92,7 +92,7 @@ def build_chart():
     ax_dots.set_ylim(-0.7, 5.7)
     ax_dots.axis("off")
     fig.text(0.585, 0.690, "60.4%", ha="center", color=AMBER, fontsize=29, fontweight="bold")
-    fig.text(0.585, 0.650, "32 / 53 人睡眠不足7小时", ha="center", color=WHITE, fontsize=10.5)
+    fig.text(0.585, 0.650, "32 / 53 人睡眠不足7小时", ha="center", color=INK, fontsize=10.5)
     legend_handles = [Patch(facecolor=color, label=f"{label}  {count}人") for label, count, color in duration]
     fig.legend(
         handles=legend_handles,
@@ -101,7 +101,7 @@ def build_chart():
         ncol=2,
         frameon=False,
         fontsize=8.8,
-        labelcolor=WHITE,
+        labelcolor=INK,
         handlelength=1.0,
         columnspacing=1.3,
     )
@@ -116,7 +116,7 @@ def build_chart():
         startangle=90,
         counterclock=False,
         colors=quality_colors,
-        wedgeprops={"width": 0.32, "edgecolor": PANEL_2, "linewidth": 2},
+        wedgeprops={"width": 0.32, "edgecolor": BG, "linewidth": 2},
     )
     ax_donut.text(0, 0.08, "39.6%", ha="center", va="center", color=CORAL, fontsize=23, fontweight="bold")
     ax_donut.text(0, -0.17, "评价较差", ha="center", va="center", color=MUTED, fontsize=10)
@@ -133,7 +133,7 @@ def build_chart():
         ncol=2,
         frameon=False,
         fontsize=8.8,
-        labelcolor=WHITE,
+        labelcolor=INK,
         handlelength=1.0,
         columnspacing=1.2,
     )
