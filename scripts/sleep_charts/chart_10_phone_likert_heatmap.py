@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2] if "__file__" in globals() else Path.cwd()
 if str(PROJECT_ROOT) not in sys.path:
@@ -11,15 +11,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.sleep_charts.common import (
     BG,
-    BLUE,
-    CORAL,
+    HEATMAP_COLORS,
     INK,
     MUTED,
     N,
     ON_DARK,
-    PANEL_2,
-    PURPLE,
+    THEME,
     base_figure,
+    contrast_text,
     save_and_preview,
 )
 
@@ -53,11 +52,17 @@ def build_chart():
     )
     assert np.all(counts.sum(axis=1) == N)
     values = counts / N * 100
-    cmap = LinearSegmentedColormap.from_list("sleep_matrix", [PANEL_2, "#C8D0F1", "#91A5E8", BLUE, PURPLE, CORAL])
+    cmap = LinearSegmentedColormap.from_list("sleep_matrix", HEATMAP_COLORS)
+    color_norm = TwoSlopeNorm(vmin=0, vcenter=20, vmax=45) if THEME == "duotone" else Normalize(vmin=0, vmax=45)
 
-    fig = base_figure((13, 12), "手机行为的15种表现", "响应分布热力矩阵｜每行合计100%；颜色越亮，选择该频率的人越多")
+    subtitle = (
+        "响应分布热力矩阵｜每行合计100%；低于均匀基准20%为冷紫，高于20%为珊瑚粉"
+        if THEME == "duotone"
+        else "响应分布热力矩阵｜每行合计100%；颜色越亮，选择该频率的人越多"
+    )
+    fig = base_figure((13, 12), "手机行为的15种表现", subtitle)
     ax = fig.add_axes([0.37, 0.09, 0.56, 0.78])
-    image = ax.imshow(values, cmap=cmap, aspect="auto", vmin=0, vmax=45)
+    image = ax.imshow(values, cmap=cmap, norm=color_norm, aspect="auto")
     ax.set_xticks(np.arange(5))
     ax.set_xticklabels(["从不", "偶尔", "有时", "经常", "总是"], fontsize=10.5, color=INK)
     ax.xaxis.tick_top()
@@ -71,7 +76,11 @@ def build_chart():
     ax.grid(which="minor", color=BG, linewidth=2)
     for i in range(values.shape[0]):
         for j in range(values.shape[1]):
-            label_color = ON_DARK if values[i, j] >= 24 else INK
+            label_color = (
+                contrast_text(cmap(color_norm(values[i, j])))
+                if THEME == "duotone"
+                else ON_DARK if values[i, j] >= 24 else INK
+            )
             ax.text(j, i, f"{values[i, j]:.1f}%", ha="center", va="center", fontsize=8.2, color=label_color, fontweight="bold")
     colorbar_axis = fig.add_axes([0.94, 0.20, 0.018, 0.55])
     colorbar = fig.colorbar(image, cax=colorbar_axis)

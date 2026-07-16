@@ -12,16 +12,13 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.sleep_charts.common import (
     AMBER,
     BG,
-    BLUE,
     GRID,
     INK,
-    LAVENDER,
     N,
-    ON_DARK,
-    PURPLE,
-    SOFT,
+    ORDERED_4_COLORS,
     base_figure,
     clean_axis,
+    contrast_text,
     pct,
     save_and_preview,
 )
@@ -34,7 +31,7 @@ def build_chart():
         "因睡眠问题需要补觉": [17, 5, 14, 17],
     }
     labels = ["从未", "每周不足1次", "每周1–2次", "每周3次及以上"]
-    colors = [SOFT, LAVENDER, BLUE, PURPLE]
+    colors = ORDERED_4_COLORS
 
     fig = base_figure((12, 7.4), "睡眠问题没有停在夜晚，而是延伸到了白天", "三项后果均有超过一半的受访者每周至少发生1次")
     ax = fig.add_axes([0.18, 0.20, 0.72, 0.58])
@@ -43,10 +40,10 @@ def build_chart():
     for yi, (name, counts) in zip(y, rows.items()):
         percentages = pct(counts)
         left = 0
-        for index, (percentage, color) in enumerate(zip(percentages, colors)):
+        for percentage, color in zip(percentages, colors):
             ax.barh(yi, percentage, left=left, height=0.46, color=color, edgecolor=BG, linewidth=1.4)
             if percentage >= 9:
-                label_color = ON_DARK if index >= 2 else INK
+                label_color = contrast_text(color)
                 ax.text(left + percentage / 2, yi, f"{percentage:.1f}%", ha="center", va="center", fontsize=9, fontweight="bold", color=label_color)
             left += percentage
         weekly = (counts[2] + counts[3]) / N * 100

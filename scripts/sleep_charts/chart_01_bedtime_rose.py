@@ -10,13 +10,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.sleep_charts.common import (
     AMBER,
+    BEDTIME_COLORS,
     BG,
-    BLUE,
     GRID,
     INK,
     N,
-    PURPLE,
-    TEAL,
     base_figure,
     save_and_preview,
 )
@@ -26,7 +24,7 @@ def build_chart():
     labels = ["21:00前", "21:00–21:59", "22:00–22:59", "23:00–23:59", "00:00–00:59", "01:00及以后"]
     counts = np.array([1, 1, 3, 12, 17, 19])
     percentages = counts / N * 100
-    colors = ["#C6CDF0", "#AEBBEA", BLUE, "#7885DE", PURPLE, AMBER]
+    colors = BEDTIME_COLORS
 
     fig = base_figure((10, 9), "近七成受访者在午夜后上床", "上床时间越晚，柱形越向外延伸；午夜后的两档用高亮色标出")
     ax = fig.add_axes([0.14, 0.11, 0.72, 0.72], projection="polar")

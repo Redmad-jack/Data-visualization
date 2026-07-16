@@ -9,15 +9,13 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.sleep_charts.common import (
-    AMBER,
     BG,
-    BLUE,
     GRID,
     INK,
     LAVENDER,
-    PURPLE,
     base_figure,
     clean_axis,
+    phone_score_color,
     save_and_preview,
 )
 
@@ -43,7 +41,7 @@ def build_chart():
     items = sorted(items, key=lambda item: item[1])
     labels = [item[0] for item in items]
     values = np.array([item[1] for item in items])
-    colors = [AMBER if value >= 3.55 else PURPLE if value >= 3.19 else BLUE for value in values]
+    colors = [phone_score_color(value) for value in values]
 
     fig = base_figure((12, 11), "手机依赖不仅是时长问题", "15项行为按平均分排序｜1=从不，5=总是；虚线为整体平均分3.19")
     ax = fig.add_axes([0.33, 0.09, 0.60, 0.79])

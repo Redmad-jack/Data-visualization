@@ -1,34 +1,74 @@
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm, to_rgb
 from matplotlib.patches import FancyBboxPatch
 from PIL import Image, ImageDraw, ImageFont
 
 
-OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / "sleep_chart_suite"
+THEME = os.environ.get("SLEEP_CHART_THEME", "blue_purple")
+if THEME not in {"blue_purple", "duotone"}:
+    raise ValueError(f"Unsupported sleep chart theme: {THEME}")
+
+OUTPUT_FOLDER = "sleep_chart_suite_duotone" if THEME == "duotone" else "sleep_chart_suite"
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / OUTPUT_FOLDER
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N = 53
 BG = "#FFFFFF"
-PANEL = "#F4F3FF"
-PANEL_2 = "#ECEEFF"
 INK = "#293171"
-ON_DARK = "#F2EEFF"
 MUTED = "#6971A5"
-GRID = "#D7DAF1"
-PURPLE = "#7656D6"
-LAVENDER = "#A58DE8"
-BLUE = "#416FDC"
-TEAL = "#6478CF"
-AMBER = "#8B5EDB"
-CORAL = "#5749B8"
-SOFT = "#B7BFE4"
+ON_DARK = "#FFFFFF" if THEME == "duotone" else "#F2EEFF"
+
+if THEME == "duotone":
+    PANEL = "#F4EFF1"
+    PANEL_2 = "#EEE8F0"
+    GRID = "#E1D9E6"
+    PURPLE = "#EF667A"
+    LAVENDER = "#AAA0DD"
+    BLUE = "#6557C7"
+    TEAL = "#877BCF"
+    AMBER = "#F18A99"
+    CORAL = "#D94F68"
+    SOFT = "#F5B0B6"
+    BEDTIME_COLORS = ["#6557C7", "#877BCF", "#AAA0DD", "#F4EFF1", "#F5B0B6", "#EF667A"]
+    SAMPLE_COLORS = ["#6557C7", "#AAA0DD", "#F4EFF1", "#F5B0B6", "#EF667A"]
+    SLEEP_DURATION_COLORS = ["#6557C7", "#AAA0DD", "#F5B0B6", "#EF667A"]
+    ORDERED_4_COLORS = SLEEP_DURATION_COLORS
+    DIVERGING_5_COLORS = ["#6557C7", "#AAA0DD", "#F4EFF1", "#F5B0B6", "#EF667A"]
+    HEATMAP_COLORS = DIVERGING_5_COLORS
+    REFERENCE_DURATION_COLORS = ["#EF667A", "#F5B0B6", "#AAA0DD", "#6557C7"]
+    FLOW_COLORS = [LAVENDER, BLUE, TEAL, PURPLE]
+    FLOW_NODE_COLORS = [PANEL_2, PANEL, PANEL, PANEL_2]
+    FLOW_SHADOW = GRID
+else:
+    PANEL = "#F4F3FF"
+    PANEL_2 = "#ECEEFF"
+    GRID = "#D7DAF1"
+    PURPLE = "#7656D6"
+    LAVENDER = "#A58DE8"
+    BLUE = "#416FDC"
+    TEAL = "#6478CF"
+    AMBER = "#8B5EDB"
+    CORAL = "#5749B8"
+    SOFT = "#B7BFE4"
+    BEDTIME_COLORS = ["#C6CDF0", "#AEBBEA", BLUE, "#7885DE", PURPLE, AMBER]
+    SAMPLE_COLORS = [BLUE, PURPLE, TEAL, AMBER, CORAL]
+    SLEEP_DURATION_COLORS = [TEAL, BLUE, PURPLE, CORAL]
+    ORDERED_4_COLORS = [SOFT, LAVENDER, BLUE, PURPLE]
+    DIVERGING_5_COLORS = [SOFT, LAVENDER, BLUE, PURPLE, CORAL]
+    HEATMAP_COLORS = [PANEL_2, "#C8D0F1", "#91A5E8", BLUE, PURPLE, CORAL]
+    REFERENCE_DURATION_COLORS = [CORAL, PURPLE, TEAL, BLUE]
+    FLOW_COLORS = [LAVENDER, PURPLE, TEAL, BLUE]
+    FLOW_NODE_COLORS = ["#ECEEFF", "#E2E4F8", "#E7E9FA", "#DDE5FA"]
+    FLOW_SHADOW = "#AEB8E0"
 
 CHINESE_FONT = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 font_manager.fontManager.addfont(CHINESE_FONT)
@@ -53,6 +93,20 @@ mpl.rcParams.update(
 
 def pct(values: list[int] | np.ndarray, total: int = N) -> np.ndarray:
     return np.asarray(values, dtype=float) / total * 100
+
+
+def contrast_text(color) -> str:
+    red, green, blue = to_rgb(color)
+    luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    return ON_DARK if luminance < 0.60 else INK
+
+
+def phone_score_color(value: float):
+    if THEME != "duotone":
+        return AMBER if value >= 3.55 else PURPLE if value >= 3.19 else BLUE
+    color_map = LinearSegmentedColormap.from_list("phone_score_duotone", DIVERGING_5_COLORS)
+    color_norm = TwoSlopeNorm(vmin=2.5, vcenter=3.19, vmax=3.9)
+    return color_map(color_norm(value))
 
 
 def validate() -> None:
@@ -91,14 +145,21 @@ def clean_axis(ax, grid_axis: str | None = None) -> None:
         ax.set_axisbelow(True)
 
 
-def save_and_preview(fig, filename: str, preview: bool = True) -> Path:
+def save_and_preview(
+    fig,
+    filename: str,
+    preview: bool = True,
+    *,
+    dpi: int = 200,
+    pad_inches: float = 0.25,
+) -> Path:
     """Save a high-resolution PNG and optionally show it in Jupyter/VS Code."""
     path = OUTPUT_DIR / filename
     fig.savefig(
         path,
-        dpi=200,
+        dpi=dpi,
         bbox_inches="tight",
-        pad_inches=0.25,
+        pad_inches=pad_inches,
         transparent=True,
         facecolor="none",
         edgecolor="none",

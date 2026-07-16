@@ -25,6 +25,14 @@ python3 scripts/generate_sleep_story_suite.py
 
 生成后的 5 张透明背景高清 PNG 与透明总览图位于 `output/sleep_story_suite/`；蓝紫色图形与文字适合重新排布在白色版面上。
 
+如需生成参考 `03B` 的冷紫—珊瑚粉双色版本，可运行：
+
+```bash
+python3 scripts/generate_sleep_chart_suite_duotone.py
+```
+
+该命令不会覆盖原版；13 张单图与透明总览图会输出到 `output/sleep_chart_suite_duotone/`。双色主题使用冷紫 `#6557C7`、中性浅灰粉 `#F4EFF1` 与珊瑚粉 `#EF667A`，并根据色块亮度自动切换内部文字颜色。
+
 ## 在 VS Code / Jupyter 中预览
 
 1. 安装 VS Code 的 Python 与 Jupyter 扩展。
@@ -40,7 +48,9 @@ output/sleep_story_suite/       5 张复合图与总览图
 scripts/story_charts/           每张复合图一个 Python 文件
 scripts/generate_sleep_story_suite.py
 output/sleep_chart_suite/       13 张拆分图（透明背景）与总览图
+output/sleep_chart_suite_duotone/  13 张 03B 双色拆分图与总览图
 scripts/sleep_charts/           早期拆分图代码
+scripts/generate_sleep_chart_suite_duotone.py
 requirements.txt
 ```
 

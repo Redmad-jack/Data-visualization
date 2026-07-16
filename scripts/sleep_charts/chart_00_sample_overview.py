@@ -9,14 +9,10 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.sleep_charts.common import (
-    AMBER,
-    BLUE,
-    CORAL,
     INK,
     LAVENDER,
     MUTED,
-    PURPLE,
-    TEAL,
+    SAMPLE_COLORS,
     base_figure,
     rounded_panel,
     save_and_preview,
@@ -32,11 +28,11 @@ def build_chart():
     rounded_panel(ax, (0.01, 0.05), 0.98, 0.87)
 
     cards = [
-        ("53", "有效样本", BLUE),
-        ("71.7%", "女性", PURPLE),
-        ("75.5%", "21–23岁", TEAL),
-        ("77.4%", "三年级", AMBER),
-        ("49.1%", "艺术类", CORAL),
+        ("53", "有效样本", SAMPLE_COLORS[0]),
+        ("71.7%", "女性", SAMPLE_COLORS[1]),
+        ("75.5%", "21–23岁", SAMPLE_COLORS[2]),
+        ("77.4%", "三年级", SAMPLE_COLORS[3]),
+        ("49.1%", "艺术类", SAMPLE_COLORS[4]),
     ]
     xs = np.linspace(0.11, 0.89, len(cards))
     for x, (value, label, color) in zip(xs, cards):
