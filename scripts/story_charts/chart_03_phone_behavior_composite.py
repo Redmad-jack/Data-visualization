@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
 from matplotlib.patches import Patch, Rectangle
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2] if "__file__" in globals() else Path.cwd()
@@ -13,17 +13,15 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.story_charts.common import (
     AMBER,
     BG,
-    BLUE,
-    CORAL,
     GRID,
     INK,
     MUTED,
     N,
-    ON_DARK,
-    PANEL_2,
-    PURPLE,
-    TEAL,
+    PHONE_CATEGORY_COLORS,
+    PHONE_HEATMAP_COLORS,
+    THEME,
     add_panel,
+    best_text_color,
     clean_axis,
     save_and_preview,
     story_figure,
@@ -49,7 +47,7 @@ def build_chart():
         ("手机使用引起身体不适", "功能损害", [5, 9, 17, 15, 7]),
     ]
     category_order = ["心理依赖", "时间失控", "场景侵入", "功能损害"]
-    category_colors = {"心理依赖": PURPLE, "时间失控": BLUE, "场景侵入": AMBER, "功能损害": CORAL}
+    category_colors = PHONE_CATEGORY_COLORS
     weights = np.arange(1, 6)
 
     enriched = []
@@ -77,11 +75,12 @@ def build_chart():
 
     cmap = LinearSegmentedColormap.from_list(
         "phone_story",
-        [PANEL_2, "#C8D0F1", "#91A5E8", BLUE, PURPLE, CORAL],
+        PHONE_HEATMAP_COLORS,
     )
+    color_norm = TwoSlopeNorm(vmin=0, vcenter=20, vmax=45) if THEME == "duotone" else Normalize(vmin=0, vmax=45)
     ax_heat = fig.add_axes([0.335, 0.115, 0.405, 0.665])
     ax_heat.set_facecolor("none")
-    image = ax_heat.imshow(values, cmap=cmap, aspect="auto", vmin=0, vmax=45)
+    image = ax_heat.imshow(values, cmap=cmap, norm=color_norm, aspect="auto")
     ax_heat.set_xlim(-0.70, 4.5)
     ax_heat.set_xticks(np.arange(5))
     ax_heat.set_xticklabels(["从不", "偶尔", "有时", "经常", "总是"], color=INK, fontsize=10)
@@ -98,7 +97,7 @@ def build_chart():
         stripe = Rectangle((-0.66, row - 0.42), 0.10, 0.84, facecolor=category_colors[categories[row]], edgecolor="none")
         ax_heat.add_patch(stripe)
         for column in range(values.shape[1]):
-            label_color = ON_DARK if values[row, column] >= 24 else INK
+            label_color = best_text_color(cmap(color_norm(values[row, column])))
             ax_heat.text(
                 column,
                 row,

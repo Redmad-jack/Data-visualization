@@ -11,14 +11,10 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.story_charts.common import (
     AMBER,
-    BLUE,
-    CORAL,
-    GRID,
     INK,
     MUTED,
     PANEL_2,
-    PURPLE,
-    TEAL,
+    RISK_CATEGORY_COLORS,
     add_panel,
     clean_axis,
     save_and_preview,
@@ -28,14 +24,14 @@ from scripts.story_charts.common import (
 
 def build_chart():
     signals = [
-        ("每天睡前1小时使用手机", 69.8, "手机使用", BLUE, "37/53"),
-        ("午夜后上床", 67.9, "睡眠状态", PURPLE, "36/53"),
-        ("每天使用手机至少6小时", 64.2, "手机使用", BLUE, "34/53"),
-        ("睡眠不足7小时", 60.4, "睡眠状态", PURPLE, "32/53"),
-        ("经常或总是因手机推迟睡眠", 56.6, "手机使用", BLUE, "30/53"),
-        ("较大或极大学业压力", 52.8, "学业压力", CORAL, "28/53"),
-        ("过去7天无剧烈运动", 50.9, "生活方式", TEAL, "27/53"),
-        ("睡眠质量较差或非常差", 39.6, "睡眠状态", PURPLE, "21/53"),
+        ("每天睡前1小时使用手机", 69.8, "手机使用", RISK_CATEGORY_COLORS["手机使用"], "37/53"),
+        ("午夜后上床", 67.9, "睡眠状态", RISK_CATEGORY_COLORS["睡眠状态"], "36/53"),
+        ("每天使用手机至少6小时", 64.2, "手机使用", RISK_CATEGORY_COLORS["手机使用"], "34/53"),
+        ("睡眠不足7小时", 60.4, "睡眠状态", RISK_CATEGORY_COLORS["睡眠状态"], "32/53"),
+        ("经常或总是因手机推迟睡眠", 56.6, "手机使用", RISK_CATEGORY_COLORS["手机使用"], "30/53"),
+        ("较大或极大学业压力", 52.8, "学业压力", RISK_CATEGORY_COLORS["学业压力"], "28/53"),
+        ("过去7天无剧烈运动", 50.9, "生活方式", RISK_CATEGORY_COLORS["生活方式"], "27/53"),
+        ("睡眠质量较差或非常差", 39.6, "睡眠状态", RISK_CATEGORY_COLORS["睡眠状态"], "21/53"),
     ]
 
     fig = story_figure(
@@ -67,10 +63,10 @@ def build_chart():
     ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"], color=MUTED)
 
     legend_items = [
-        Patch(facecolor=PURPLE, label="睡眠状态"),
-        Patch(facecolor=BLUE, label="手机使用"),
-        Patch(facecolor=CORAL, label="学业压力"),
-        Patch(facecolor=TEAL, label="生活方式"),
+        Patch(facecolor=RISK_CATEGORY_COLORS["睡眠状态"], label="睡眠状态"),
+        Patch(facecolor=RISK_CATEGORY_COLORS["手机使用"], label="手机使用"),
+        Patch(facecolor=RISK_CATEGORY_COLORS["学业压力"], label="学业压力"),
+        Patch(facecolor=RISK_CATEGORY_COLORS["生活方式"], label="生活方式"),
     ]
     fig.legend(
         handles=legend_items,

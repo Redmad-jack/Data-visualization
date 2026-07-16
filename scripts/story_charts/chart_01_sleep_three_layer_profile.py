@@ -11,16 +11,17 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.story_charts.common import (
     AMBER,
+    BEDTIME_COLORS,
     BG,
     BLUE,
     CORAL,
+    DURATION_COLORS,
     GRID,
     INK,
     MUTED,
     N,
     PANEL_2,
-    PURPLE,
-    TEAL,
+    QUALITY_COLORS,
     add_panel,
     save_and_preview,
     story_figure,
@@ -46,7 +47,7 @@ def build_chart():
     bedtime_counts = np.array([1, 1, 3, 12, 17, 19])
     bedtime_pct = bedtime_counts / N * 100
     bedtime_labels = ["21点前", "21–22点", "22–23点", "23–24点", "0–1点", "1点后"]
-    bedtime_colors = ["#C6CDF0", "#AEBBEA", BLUE, "#7885DE", PURPLE, AMBER]
+    bedtime_colors = BEDTIME_COLORS
     ax_rose = fig.add_axes([0.075, 0.19, 0.325, 0.53], projection="polar")
     ax_rose.set_facecolor("none")
     ax_rose.set_theta_offset(np.pi / 2)
@@ -75,10 +76,10 @@ def build_chart():
     ax_rose.text(0, 0.4, "67.9%\n午夜后", ha="center", va="center", color=AMBER, fontsize=17, fontweight="bold")
 
     duration = [
-        ("≥7小时", 21, TEAL),
-        ("6–6.9小时", 21, BLUE),
-        ("5–5.9小时", 8, PURPLE),
-        ("<5小时", 3, CORAL),
+        ("≥7小时", 21, DURATION_COLORS[0]),
+        ("6–6.9小时", 21, DURATION_COLORS[1]),
+        ("5–5.9小时", 8, DURATION_COLORS[2]),
+        ("<5小时", 3, DURATION_COLORS[3]),
     ]
     dot_colors = [color for _, count, color in duration for _ in range(count)]
     ax_dots = fig.add_axes([0.495, 0.36, 0.185, 0.30])
@@ -108,7 +109,7 @@ def build_chart():
 
     quality_counts = np.array([7, 25, 14, 7])
     quality_labels = ["非常好", "尚好", "较差", "非常差"]
-    quality_colors = [TEAL, BLUE, PURPLE, CORAL]
+    quality_colors = QUALITY_COLORS
     ax_donut = fig.add_axes([0.765, 0.32, 0.17, 0.37])
     ax_donut.set_facecolor("none")
     wedges, _ = ax_donut.pie(

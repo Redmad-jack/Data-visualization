@@ -10,17 +10,16 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.story_charts.common import (
-    AMBER,
     BG,
-    BLUE,
+    DAYTIME_COLORS,
+    DAYTIME_INTENSITY_COLOR,
+    DAYTIME_REACH_COLOR,
     GRID,
     INK,
     MUTED,
     N,
-    ON_DARK,
-    PURPLE,
-    TEAL,
     add_panel,
+    best_text_color,
     clean_axis,
     save_and_preview,
     story_figure,
@@ -53,7 +52,7 @@ def build_chart():
 
     ax_stack = fig.add_axes([0.075, 0.205, 0.49, 0.47])
     ax_stack.set_facecolor("none")
-    colors = ["#C6CEEC", "#99ABE9", BLUE, PURPLE]
+    colors = DAYTIME_COLORS
     y = np.arange(len(labels))
     left = np.zeros(len(labels))
     for column, (name, color) in enumerate(zip(response_labels, colors)):
@@ -76,7 +75,7 @@ def build_chart():
                     f"{value:.1f}%",
                     ha="center",
                     va="center",
-                    color=ON_DARK if column >= 2 else INK,
+                    color=best_text_color(color),
                     fontsize=9.2,
                     fontweight="bold",
                 )
@@ -110,15 +109,15 @@ def build_chart():
     ax_metric.set_yticklabels(["困倦", "效率下降", "补觉"], color=INK, fontsize=11)
     for yi, reach, score in zip(y, weekly_reach, intensity):
         ax_metric.plot([score, reach], [yi, yi], color=GRID, linewidth=5, solid_capstyle="round", zorder=1)
-        ax_metric.scatter(score, yi, s=120, color=TEAL, edgecolor=BG, linewidth=1.4, zorder=3)
-        ax_metric.scatter(reach, yi, s=120, color=AMBER, edgecolor=BG, linewidth=1.4, zorder=3)
-        ax_metric.text(score, yi - 0.20, f"{score:.1f}分", ha="center", color=TEAL, fontsize=9, fontweight="bold")
-        ax_metric.text(reach, yi + 0.27, f"{reach:.1f}%", ha="center", color=AMBER, fontsize=9.3, fontweight="bold")
+        ax_metric.scatter(score, yi, s=120, color=DAYTIME_INTENSITY_COLOR, edgecolor=BG, linewidth=1.4, zorder=3)
+        ax_metric.scatter(reach, yi, s=120, color=DAYTIME_REACH_COLOR, edgecolor=BG, linewidth=1.4, zorder=3)
+        ax_metric.text(score, yi - 0.20, f"{score:.1f}分", ha="center", color=DAYTIME_INTENSITY_COLOR, fontsize=9, fontweight="bold")
+        ax_metric.text(reach, yi + 0.27, f"{reach:.1f}%", ha="center", color=DAYTIME_REACH_COLOR, fontsize=9.3, fontweight="bold")
     ax_metric.set_title("覆盖率与频率分（共用 0–100 标尺）", loc="left", color=INK, fontsize=13, fontweight="bold", pad=20)
 
     handles = [
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=AMBER, markeredgecolor=INK, markersize=9, label="每周至少 1 次"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=TEAL, markeredgecolor=INK, markersize=9, label="标准化频率分（非比例）"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=DAYTIME_REACH_COLOR, markeredgecolor=INK, markersize=9, label="每周至少 1 次"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=DAYTIME_INTENSITY_COLOR, markeredgecolor=INK, markersize=9, label="标准化频率分（非比例）"),
     ]
     ax_metric.legend(
         handles=handles,

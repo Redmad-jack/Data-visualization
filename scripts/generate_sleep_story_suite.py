@@ -15,7 +15,10 @@ from scripts.story_charts import (
     chart_04_daytime_spillover,
     chart_05_lifestyle_map,
 )
-from scripts.story_charts.common import build_overview
+from scripts.story_charts.common import THEME, build_overview
+
+if THEME == "duotone":
+    from scripts.story_charts import chart_03b_phone_behavior_coolwarm_matrix
 
 
 def main() -> None:
@@ -23,9 +26,10 @@ def main() -> None:
         chart_01_sleep_three_layer_profile,
         chart_02_risk_signal_comparison,
         chart_03_phone_behavior_composite,
-        chart_04_daytime_spillover,
-        chart_05_lifestyle_map,
     ]
+    if THEME == "duotone":
+        modules.append(chart_03b_phone_behavior_coolwarm_matrix)
+    modules.extend([chart_04_daytime_spillover, chart_05_lifestyle_map])
     paths = [module.render(preview=False) for module in modules]
     overview = build_overview(paths)
     for path in [*paths, overview]:

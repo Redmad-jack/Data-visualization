@@ -3,26 +3,24 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, Normalize
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2] if "__file__" in globals() else Path.cwd()
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.story_charts.common import (
-    AMBER,
+    ACTIVITY_HEATMAP_COLORS,
+    ACTIVITY_MEAN_COLORS,
     BG,
-    BLUE,
-    CORAL,
+    CAFFEINE_REASON_COLOR,
+    CAFFEINE_TIME_COLOR,
     GRID,
     INK,
     MUTED,
     N,
-    ON_DARK,
-    PANEL_2,
-    PURPLE,
-    TEAL,
     add_panel,
+    best_text_color,
     clean_axis,
     save_and_preview,
     story_figure,
@@ -76,11 +74,12 @@ def build_chart():
 
     activity_cmap = LinearSegmentedColormap.from_list(
         "activity_story",
-        [PANEL_2, "#C7D0F2", "#91A6E8", BLUE, PURPLE],
+        ACTIVITY_HEATMAP_COLORS,
     )
+    activity_norm = Normalize(vmin=0, vmax=52)
     ax_heat = fig.add_axes([0.17, 0.555, 0.56, 0.185])
     ax_heat.set_facecolor("none")
-    heat = ax_heat.imshow(activity_shares, cmap=activity_cmap, aspect="auto", vmin=0, vmax=52)
+    heat = ax_heat.imshow(activity_shares, cmap=activity_cmap, norm=activity_norm, aspect="auto")
     ax_heat.set_xticks(np.arange(8))
     ax_heat.set_xticklabels(["0 天", "1 天", "2 天", "3 天", "4 天", "5 天", "6 天", "7 天"], color=INK, fontsize=9.5)
     ax_heat.set_yticks(np.arange(3))
@@ -94,7 +93,7 @@ def build_chart():
     for row in range(activity_shares.shape[0]):
         for column in range(activity_shares.shape[1]):
             value = activity_shares[row, column]
-            label_color = ON_DARK if value >= 24 else INK
+            label_color = best_text_color(activity_cmap(activity_norm(value)))
             ax_heat.text(
                 column,
                 row,
@@ -111,7 +110,7 @@ def build_chart():
     ax_mean.set_facecolor("none")
     y = np.arange(3)
     ax_mean.hlines(y, 0, activity_means, color=GRID, linewidth=4)
-    ax_mean.scatter(activity_means, y, s=150, c=[CORAL, BLUE, TEAL], edgecolor=BG, linewidth=1.5, zorder=3)
+    ax_mean.scatter(activity_means, y, s=150, c=ACTIVITY_MEAN_COLORS, edgecolor=BG, linewidth=1.5, zorder=3)
     for yi, value in zip(y, activity_means):
         ax_mean.text(value + 0.12, yi, f"{value:.1f} 天", va="center", color=INK, fontsize=10, fontweight="bold")
     ax_mean.set_xlim(0, 4.2)
@@ -129,12 +128,12 @@ def build_chart():
 
     ax_time = fig.add_axes([0.075, 0.125, 0.355, 0.205])
     ax_time.set_facecolor("none")
-    horizontal_bars(ax_time, caffeine_time_labels, caffeine_time_values, PURPLE)
+    horizontal_bars(ax_time, caffeine_time_labels, caffeine_time_values, CAFFEINE_TIME_COLOR)
     ax_time.set_title("饮用时间｜饮用者 n=40，多选", loc="left", color=INK, fontsize=13.5, fontweight="bold", pad=17)
 
     ax_reason = fig.add_axes([0.565, 0.125, 0.35, 0.205])
     ax_reason.set_facecolor("none")
-    horizontal_bars(ax_reason, caffeine_reason_labels, caffeine_reason_values, AMBER)
+    horizontal_bars(ax_reason, caffeine_reason_labels, caffeine_reason_values, CAFFEINE_REASON_COLOR)
     ax_reason.set_title("饮用原因｜饮用者 n=40，多选", loc="left", color=INK, fontsize=13.5, fontweight="bold", pad=17)
 
     fig.text(0.075, 0.085, "下午饮用 60.0%，明显高于晚间；该题不等同于睡前饮用。", color=MUTED, fontsize=9.3)

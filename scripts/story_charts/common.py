@@ -1,32 +1,144 @@
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.colors import to_rgb
 from matplotlib.patches import FancyBboxPatch
 from PIL import Image, ImageDraw, ImageFont
 
-OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / "sleep_story_suite"
+THEME = os.getenv("SLEEP_STORY_THEME", "blue_purple").strip().lower()
+if THEME not in {"blue_purple", "duotone"}:
+    raise ValueError(f"Unsupported SLEEP_STORY_THEME: {THEME}")
+
+IS_DUOTONE = THEME == "duotone"
+OUTPUT_FOLDER = "sleep_story_suite_duotone" if IS_DUOTONE else "sleep_story_suite"
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / OUTPUT_FOLDER
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N = 53
 BG = "#FFFFFF"
-PANEL = "#F4F3FF"
-PANEL_2 = "#ECEEFF"
 INK = "#293171"
-ON_DARK = "#F2EEFF"
 MUTED = "#6971A5"
-GRID = "#D7DAF1"
-PURPLE = "#7656D6"
-LAVENDER = "#A58DE8"
-BLUE = "#416FDC"
-TEAL = "#6478CF"
-AMBER = "#8B5EDB"
-CORAL = "#5749B8"
-SOFT = "#B7BFE4"
+DUOTONE_COLD_DARK = "#6557C7"
+DUOTONE_COLD = "#877BCF"
+DUOTONE_COLD_LIGHT = "#AAA0DD"
+DUOTONE_NEUTRAL = "#F4EFF1"
+DUOTONE_WARM_LIGHT = "#F5B0B6"
+DUOTONE_WARM = "#EF667A"
+DUOTONE_WARM_DARK = "#D94F68"
+DUOTONE_COLORS = [
+    DUOTONE_COLD_DARK,
+    DUOTONE_COLD_LIGHT,
+    DUOTONE_NEUTRAL,
+    DUOTONE_WARM_LIGHT,
+    DUOTONE_WARM,
+]
+
+if IS_DUOTONE:
+    COLD_DARK = DUOTONE_COLD_DARK
+    COLD = DUOTONE_COLD
+    COLD_LIGHT = DUOTONE_COLD_LIGHT
+    NEUTRAL = DUOTONE_NEUTRAL
+    WARM_LIGHT = DUOTONE_WARM_LIGHT
+    WARM = DUOTONE_WARM
+    WARM_DARK = DUOTONE_WARM_DARK
+
+    PANEL = NEUTRAL
+    PANEL_2 = NEUTRAL
+    ON_DARK = "#FFFFFF"
+    CELL_INK = "#20265F"
+    GRID = "#D8D2E2"
+    PURPLE = COLD_DARK
+    LAVENDER = COLD_LIGHT
+    BLUE = COLD
+    TEAL = COLD_LIGHT
+    AMBER = WARM
+    CORAL = WARM_DARK
+    SOFT = WARM_LIGHT
+
+    BEDTIME_COLORS = [COLD_DARK, COLD, COLD_LIGHT, NEUTRAL, WARM_LIGHT, WARM]
+    DURATION_COLORS = [COLD_DARK, COLD_LIGHT, WARM_LIGHT, WARM]
+    QUALITY_COLORS = [COLD_DARK, COLD_LIGHT, WARM_LIGHT, WARM]
+    DAYTIME_COLORS = [COLD_DARK, COLD_LIGHT, WARM_LIGHT, WARM]
+    PHONE_HEATMAP_COLORS = [COLD_DARK, COLD_LIGHT, NEUTRAL, WARM_LIGHT, WARM]
+    ACTIVITY_HEATMAP_COLORS = [COLD_DARK, COLD_LIGHT, NEUTRAL, WARM_LIGHT, WARM]
+    RISK_CATEGORY_COLORS = {
+        "睡眠状态": COLD_DARK,
+        "手机使用": COLD_LIGHT,
+        "学业压力": WARM,
+        "生活方式": WARM_LIGHT,
+    }
+    PHONE_CATEGORY_COLORS = {
+        "心理依赖": COLD_DARK,
+        "时间失控": COLD_LIGHT,
+        "场景侵入": WARM_LIGHT,
+        "功能损害": WARM_DARK,
+    }
+    ACTIVITY_MEAN_COLORS = [WARM, COLD_LIGHT, COLD_DARK]
+    DAYTIME_INTENSITY_COLOR = COLD_DARK
+    DAYTIME_REACH_COLOR = WARM
+    CAFFEINE_TIME_COLOR = COLD_DARK
+    CAFFEINE_REASON_COLOR = WARM
+else:
+    PANEL = "#F4F3FF"
+    PANEL_2 = "#ECEEFF"
+    ON_DARK = "#F2EEFF"
+    CELL_INK = "#20265F"
+    GRID = "#D7DAF1"
+    PURPLE = "#7656D6"
+    LAVENDER = "#A58DE8"
+    BLUE = "#416FDC"
+    TEAL = "#6478CF"
+    AMBER = "#8B5EDB"
+    CORAL = "#5749B8"
+    SOFT = "#B7BFE4"
+
+    BEDTIME_COLORS = ["#C6CDF0", "#AEBBEA", BLUE, "#7885DE", PURPLE, AMBER]
+    DURATION_COLORS = [TEAL, BLUE, PURPLE, CORAL]
+    QUALITY_COLORS = [TEAL, BLUE, PURPLE, CORAL]
+    DAYTIME_COLORS = ["#C6CEEC", "#99ABE9", BLUE, PURPLE]
+    PHONE_HEATMAP_COLORS = [PANEL_2, "#C8D0F1", "#91A5E8", BLUE, PURPLE, CORAL]
+    ACTIVITY_HEATMAP_COLORS = [PANEL_2, "#C7D0F2", "#91A6E8", BLUE, PURPLE]
+    RISK_CATEGORY_COLORS = {
+        "睡眠状态": PURPLE,
+        "手机使用": BLUE,
+        "学业压力": CORAL,
+        "生活方式": TEAL,
+    }
+    PHONE_CATEGORY_COLORS = {
+        "心理依赖": PURPLE,
+        "时间失控": BLUE,
+        "场景侵入": AMBER,
+        "功能损害": CORAL,
+    }
+    ACTIVITY_MEAN_COLORS = [CORAL, BLUE, TEAL]
+    DAYTIME_INTENSITY_COLOR = TEAL
+    DAYTIME_REACH_COLOR = AMBER
+    CAFFEINE_TIME_COLOR = PURPLE
+    CAFFEINE_REASON_COLOR = AMBER
+
+
+def _relative_luminance(color) -> float:
+    channels = []
+    for channel in to_rgb(color):
+        channels.append(channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def _contrast_ratio(color_a, color_b) -> float:
+    lighter, darker = sorted((_relative_luminance(color_a), _relative_luminance(color_b)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def best_text_color(background) -> str:
+    """Choose the higher-contrast label color for a filled chart mark."""
+
+    return max((ON_DARK, CELL_INK), key=lambda color: _contrast_ratio(background, color))
 
 
 def find_chinese_font() -> tuple[str, str]:
@@ -75,6 +187,10 @@ mpl.rcParams.update(
         "xtick.color": MUTED,
         "ytick.color": MUTED,
         "axes.edgecolor": GRID,
+        "axes.spines.left": False,
+        "axes.spines.right": False,
+        "axes.spines.top": False,
+        "axes.spines.bottom": False,
         "axes.titleweight": "bold",
     }
 )
@@ -98,7 +214,7 @@ def add_panel(
     fig,
     bounds: tuple[float, float, float, float],
     facecolor: str = "none",
-    edgecolor: str = GRID,
+    edgecolor: str = "none",
     rounding: float = 0.018,
 ) -> None:
     x, y, width, height = bounds
@@ -110,7 +226,7 @@ def add_panel(
         boxstyle=f"round,pad=0.008,rounding_size={rounding}",
         facecolor=facecolor,
         edgecolor=edgecolor,
-        linewidth=1.0,
+        linewidth=0,
         zorder=-10,
     )
     fig.patches.append(patch)
@@ -164,6 +280,7 @@ def build_overview(paths: list[Path]) -> Path:
         "01_sleep_three_layer_profile": "01  睡眠三层剖面",
         "02_risk_signal_comparison": "02  自报表现比较",
         "03_phone_behavior_composite": "03  手机行为复合矩阵",
+        "03b_phone_behavior_coolwarm_matrix": "03B  手机行为冷暖矩阵",
         "04_daytime_spillover": "04  睡眠的日间影响",
         "05_lifestyle_map": "05  生活方式地图",
     }
