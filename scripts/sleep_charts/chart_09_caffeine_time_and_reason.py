@@ -10,8 +10,8 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.sleep_charts.common import (
     AMBER,
+    INK,
     TEAL,
-    WHITE,
     base_figure,
     clean_axis,
     save_and_preview,
@@ -34,13 +34,13 @@ def build_chart():
         clean_axis(ax, "x")
         ax.barh(order, values, color=color, height=0.56, alpha=0.95)
         for yi, value in zip(order, values):
-            ax.text(value + 1.8, yi, f"{value:g}%", va="center", fontsize=10, fontweight="bold", color=WHITE)
+            ax.text(value + 1.8, yi, f"{value:g}%", va="center", fontsize=10, fontweight="bold", color=INK)
         ax.set_yticks(order)
-        ax.set_yticklabels(labels, fontsize=10.5, color=WHITE)
+        ax.set_yticklabels(labels, fontsize=10.5, color=INK)
         ax.set_xlim(0, 82)
         ax.set_xticks([0, 20, 40, 60, 80])
         ax.set_xticklabels(["0%", "20%", "40%", "60%", "80%"])
-        ax.set_title(title, fontsize=14, color=WHITE, pad=12)
+        ax.set_title(title, fontsize=14, color=INK, pad=12)
     return fig
 
 

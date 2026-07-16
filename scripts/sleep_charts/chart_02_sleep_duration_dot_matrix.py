@@ -11,11 +11,11 @@ from scripts.sleep_charts.common import (
     BG,
     BLUE,
     CORAL,
+    INK,
     MUTED,
     N,
     PURPLE,
     TEAL,
-    WHITE,
     base_figure,
     save_and_preview,
 )
@@ -48,7 +48,7 @@ def build_chart():
     x = 0.12
     for label, count, color in categories:
         fig.text(x, 0.13, "●", color=color, fontsize=14)
-        fig.text(x + 0.025, 0.132, f"{label}  {count}人", color=WHITE, fontsize=9.5)
+        fig.text(x + 0.025, 0.132, f"{label}  {count}人", color=INK, fontsize=9.5)
         x += 0.22
     return fig
 

@@ -13,10 +13,10 @@ from scripts.sleep_charts.common import (
     BG,
     BLUE,
     GRID,
+    INK,
     N,
     PURPLE,
     TEAL,
-    WHITE,
     base_figure,
     save_and_preview,
 )
@@ -26,7 +26,7 @@ def build_chart():
     labels = ["21:00前", "21:00–21:59", "22:00–22:59", "23:00–23:59", "00:00–00:59", "01:00及以后"]
     counts = np.array([1, 1, 3, 12, 17, 19])
     percentages = counts / N * 100
-    colors = [TEAL, "#65C8CC", BLUE, "#7F8FF0", PURPLE, AMBER]
+    colors = ["#C6CDF0", "#AEBBEA", BLUE, "#7885DE", PURPLE, AMBER]
 
     fig = base_figure((10, 9), "近七成受访者在午夜后上床", "上床时间越晚，柱形越向外延伸；午夜后的两档用高亮色标出")
     ax = fig.add_axes([0.14, 0.11, 0.72, 0.72], projection="polar")
@@ -46,7 +46,7 @@ def build_chart():
     )
     ax.set_ylim(0, 50)
     ax.set_xticks(theta)
-    ax.set_xticklabels(labels, fontsize=10.5, color=WHITE)
+    ax.set_xticklabels(labels, fontsize=10.5, color=INK)
     ax.set_yticks([10, 20, 30, 40])
     ax.set_yticklabels([])
     ax.grid(color=GRID, alpha=0.8)

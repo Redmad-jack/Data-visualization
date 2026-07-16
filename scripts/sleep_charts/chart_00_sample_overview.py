@@ -12,11 +12,11 @@ from scripts.sleep_charts.common import (
     AMBER,
     BLUE,
     CORAL,
+    INK,
     LAVENDER,
     MUTED,
     PURPLE,
     TEAL,
-    WHITE,
     base_figure,
     rounded_panel,
     save_and_preview,
@@ -43,7 +43,7 @@ def build_chart():
         value_fontsize = 21 if value == "53" else 15.5
         ax.scatter([x], [0.67], s=3800, color=color, alpha=0.14, edgecolors="none")
         ax.scatter([x], [0.67], s=2600, facecolors="none", edgecolors=color, linewidths=2.2)
-        ax.text(x, 0.67, value, ha="center", va="center", fontsize=value_fontsize, fontweight="bold", color=WHITE)
+        ax.text(x, 0.67, value, ha="center", va="center", fontsize=value_fontsize, fontweight="bold", color=INK)
         ax.text(x, 0.40, label, ha="center", va="center", fontsize=12, color=MUTED)
     ax.text(
         0.5,

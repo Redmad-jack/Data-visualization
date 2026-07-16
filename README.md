@@ -39,7 +39,7 @@ data/                           聚合问卷报告
 output/sleep_story_suite/       5 张复合图与总览图
 scripts/story_charts/           每张复合图一个 Python 文件
 scripts/generate_sleep_story_suite.py
-output/sleep_chart_suite/       早期的 11 张拆分图
+output/sleep_chart_suite/       13 张拆分图（透明背景）与总览图
 scripts/sleep_charts/           早期拆分图代码
 requirements.txt
 ```
@@ -51,4 +51,4 @@ requirements.txt
 - 咖啡因饮用时间和原因属于多选题，比例之和可以超过 100%
 - 仓库包含的是问卷平台导出的汇总报告，不包含逐位受访者的原始记录
 - 图表描述本次受访样本，不代表所有大学生，也不用于推断因果关系
-- 由于没有个体交叉表或真实流向数据，本版没有使用旭日图和桑基图，以免虚构层级、重叠或路径关系
+- 由于没有个体交叉表或真实流向数据，汇总流图只比较左右两侧总体人数，不表达逐人流向或因果关系

@@ -13,11 +13,12 @@ from scripts.sleep_charts.common import (
     BG,
     BLUE,
     CORAL,
+    INK,
     MUTED,
     N,
-    PANEL,
+    ON_DARK,
+    PANEL_2,
     PURPLE,
-    WHITE,
     base_figure,
     save_and_preview,
 )
@@ -52,16 +53,16 @@ def build_chart():
     )
     assert np.all(counts.sum(axis=1) == N)
     values = counts / N * 100
-    cmap = LinearSegmentedColormap.from_list("sleep_matrix", [PANEL, "#334A77", BLUE, PURPLE, CORAL])
+    cmap = LinearSegmentedColormap.from_list("sleep_matrix", [PANEL_2, "#C8D0F1", "#91A5E8", BLUE, PURPLE, CORAL])
 
     fig = base_figure((13, 12), "手机行为的15种表现", "响应分布热力矩阵｜每行合计100%；颜色越亮，选择该频率的人越多")
     ax = fig.add_axes([0.37, 0.09, 0.56, 0.78])
     image = ax.imshow(values, cmap=cmap, aspect="auto", vmin=0, vmax=45)
     ax.set_xticks(np.arange(5))
-    ax.set_xticklabels(["从不", "偶尔", "有时", "经常", "总是"], fontsize=10.5, color=WHITE)
+    ax.set_xticklabels(["从不", "偶尔", "有时", "经常", "总是"], fontsize=10.5, color=INK)
     ax.xaxis.tick_top()
     ax.set_yticks(np.arange(len(row_labels)))
-    ax.set_yticklabels(row_labels, fontsize=9.5, color=WHITE)
+    ax.set_yticklabels(row_labels, fontsize=9.5, color=INK)
     ax.tick_params(length=0, pad=8)
     for spine in ax.spines.values():
         spine.set_visible(False)
@@ -70,7 +71,8 @@ def build_chart():
     ax.grid(which="minor", color=BG, linewidth=2)
     for i in range(values.shape[0]):
         for j in range(values.shape[1]):
-            ax.text(j, i, f"{values[i, j]:.1f}%", ha="center", va="center", fontsize=8.2, color=WHITE, fontweight="bold")
+            label_color = ON_DARK if values[i, j] >= 24 else INK
+            ax.text(j, i, f"{values[i, j]:.1f}%", ha="center", va="center", fontsize=8.2, color=label_color, fontweight="bold")
     colorbar_axis = fig.add_axes([0.94, 0.20, 0.018, 0.55])
     colorbar = fig.colorbar(image, cax=colorbar_axis)
     colorbar.outline.set_visible(False)

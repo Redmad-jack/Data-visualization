@@ -12,9 +12,9 @@ from scripts.sleep_charts.common import (
     BG,
     CORAL,
     GRID,
+    INK,
     PURPLE,
     TEAL,
-    WHITE,
     base_figure,
     clean_axis,
     pct,
@@ -38,8 +38,8 @@ def build_chart():
         ax.scatter(x, percentages, s=130, color=color, edgecolor=BG, linewidth=1.4, zorder=3)
         for xi, percentage in zip(x, percentages):
             if percentage >= 9:
-                ax.text(xi, percentage + 2.2, f"{percentage:.1f}%", ha="center", fontsize=8.5, color=WHITE)
-        ax.set_title(name, color=WHITE, fontsize=14, pad=13)
+                ax.text(xi, percentage + 2.2, f"{percentage:.1f}%", ha="center", fontsize=8.5, color=INK)
+        ax.set_title(name, color=INK, fontsize=14, pad=13)
         ax.set_xticks(x)
         ax.set_xticklabels([str(i) for i in x])
         ax.set_ylim(0, 58)

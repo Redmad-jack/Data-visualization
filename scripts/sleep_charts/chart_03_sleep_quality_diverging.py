@@ -10,9 +10,10 @@ from scripts.sleep_charts.common import (
     BG,
     BLUE,
     CORAL,
+    INK,
+    ON_DARK,
     PURPLE,
     TEAL,
-    WHITE,
     base_figure,
     clean_axis,
     pct,
@@ -25,7 +26,7 @@ def build_chart():
     fig = base_figure((11, 6.4), "近四成受访者评价自己的睡眠较差", "以0为分界：左侧为正向评价，右侧为负向评价")
     ax = fig.add_axes([0.10, 0.28, 0.80, 0.38])
     clean_axis(ax)
-    ax.axvline(0, color=WHITE, linewidth=1.2, alpha=0.8)
+    ax.axvline(0, color=INK, linewidth=1.2, alpha=0.8)
     ax.barh([0], [-good], left=0, color=TEAL, height=0.48)
     ax.barh([0], [-very_good], left=-good, color=BLUE, height=0.48)
     ax.barh([0], [poor], left=0, color=PURPLE, height=0.48)
@@ -38,7 +39,7 @@ def build_chart():
     ]
     for x, value, label in segments:
         if value >= 8:
-            ax.text(x, 0, f"{label}\n{value:.1f}%", ha="center", va="center", fontsize=10, fontweight="bold", color=BG)
+            ax.text(x, 0, f"{label}\n{value:.1f}%", ha="center", va="center", fontsize=10, fontweight="bold", color=ON_DARK)
     ax.set_xlim(-65, 45)
     ax.set_ylim(-0.8, 0.8)
     ax.set_yticks([])

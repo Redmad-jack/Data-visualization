@@ -15,19 +15,20 @@ OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output" / "sleep_chart_suite
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N = 53
-BG = "#08172F"
-PANEL = "#10264B"
-PANEL_2 = "#162E57"
-WHITE = "#F7FAFF"
-MUTED = "#A8B8D4"
-GRID = "#2B4168"
-PURPLE = "#9B72F2"
-LAVENDER = "#C7B5FF"
-BLUE = "#63A7FF"
-TEAL = "#56D4C2"
-AMBER = "#F7B955"
-CORAL = "#FF7F91"
-SOFT = "#647595"
+BG = "#FFFFFF"
+PANEL = "#F4F3FF"
+PANEL_2 = "#ECEEFF"
+INK = "#293171"
+ON_DARK = "#F2EEFF"
+MUTED = "#6971A5"
+GRID = "#D7DAF1"
+PURPLE = "#7656D6"
+LAVENDER = "#A58DE8"
+BLUE = "#416FDC"
+TEAL = "#6478CF"
+AMBER = "#8B5EDB"
+CORAL = "#5749B8"
+SOFT = "#B7BFE4"
 
 CHINESE_FONT = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 font_manager.fontManager.addfont(CHINESE_FONT)
@@ -36,10 +37,11 @@ mpl.rcParams.update(
     {
         "font.family": "Hiragino Sans GB",
         "axes.unicode_minus": False,
-        "figure.facecolor": BG,
-        "axes.facecolor": BG,
-        "savefig.facecolor": BG,
-        "text.color": WHITE,
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
+        "savefig.transparent": True,
+        "text.color": INK,
         "axes.labelcolor": MUTED,
         "xtick.color": MUTED,
         "ytick.color": MUTED,
@@ -73,9 +75,9 @@ def validate() -> None:
 
 
 def base_figure(figsize: tuple[float, float], title: str, subtitle: str):
-    fig = plt.figure(figsize=figsize, dpi=160)
-    fig.patch.set_facecolor(BG)
-    fig.text(0.055, 0.955, title, fontsize=24, fontweight="bold", va="top", color=WHITE)
+    fig = plt.figure(figsize=figsize, dpi=160, facecolor="none")
+    fig.patch.set_alpha(0)
+    fig.text(0.055, 0.955, title, fontsize=24, fontweight="bold", va="top", color=INK)
     fig.text(0.055, 0.905, subtitle, fontsize=11.5, va="top", color=MUTED)
     return fig
 
@@ -92,7 +94,15 @@ def clean_axis(ax, grid_axis: str | None = None) -> None:
 def save_and_preview(fig, filename: str, preview: bool = True) -> Path:
     """Save a high-resolution PNG and optionally show it in Jupyter/VS Code."""
     path = OUTPUT_DIR / filename
-    fig.savefig(path, dpi=200, bbox_inches="tight", pad_inches=0.25)
+    fig.savefig(
+        path,
+        dpi=200,
+        bbox_inches="tight",
+        pad_inches=0.25,
+        transparent=True,
+        facecolor="none",
+        edgecolor="none",
+    )
     if preview:
         plt.show()
     else:
@@ -107,7 +117,7 @@ def rounded_panel(ax, xy=(0.03, 0.08), width=0.94, height=0.78) -> None:
         height,
         transform=ax.transAxes,
         boxstyle="round,pad=0.016,rounding_size=0.025",
-        facecolor=PANEL,
+        facecolor="none",
         edgecolor=GRID,
         linewidth=1.2,
         zorder=-10,
@@ -121,9 +131,9 @@ def build_overview(paths: list[Path]) -> Path:
     cols = 2
     rows = math.ceil(len(paths) / cols)
     canvas = Image.new(
-        "RGB",
+        "RGBA",
         (cols * thumb_w + (cols + 1) * gap, rows * (thumb_h + 52) + (rows + 1) * gap),
-        BG,
+        (255, 255, 255, 0),
     )
     draw = ImageDraw.Draw(canvas)
     try:
@@ -131,16 +141,16 @@ def build_overview(paths: list[Path]) -> Path:
     except OSError:
         font = ImageFont.load_default()
     for i, path in enumerate(paths):
-        image = Image.open(path).convert("RGB")
+        with Image.open(path) as source:
+            image = source.convert("RGBA")
         image.thumbnail((thumb_w, thumb_h), Image.Resampling.LANCZOS)
-        x = gap + (i % cols) * (thumb_w + gap)
+        is_single_last = len(paths) % cols == 1 and i == len(paths) - 1
+        x = (canvas.width - thumb_w) // 2 if is_single_last else gap + (i % cols) * (thumb_w + gap)
         y = gap + (i // cols) * (thumb_h + 52 + gap)
-        panel = Image.new("RGB", (thumb_w, thumb_h), PANEL)
-        px = (thumb_w - image.width) // 2
-        py = (thumb_h - image.height) // 2
-        panel.paste(image, (px, py))
-        canvas.paste(panel, (x, y))
-        draw.text((x, y + thumb_h + 12), path.stem, font=font, fill=WHITE)
-    out = OUTPUT_DIR / "sleep_chart_suite_overview.jpg"
-    canvas.save(out, quality=92)
+        image_x = x + (thumb_w - image.width) // 2
+        image_y = y + (thumb_h - image.height) // 2
+        canvas.alpha_composite(image, (image_x, image_y))
+        draw.text((x, y + thumb_h + 12), path.stem, font=font, fill=INK)
+    out = OUTPUT_DIR / "sleep_chart_suite_overview.png"
+    canvas.save(out)
     return out
